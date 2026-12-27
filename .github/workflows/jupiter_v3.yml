@@ -1,0 +1,37 @@
+name: Jupiter v3
+on:
+  workflow_dispatch:
+    inputs:
+      t_clouds: {description: "Flyover second for 'no ground' shot", default: "70"}
+      t_dark: {description: "Flyover second for 'fall into it' shot", default: "150"}
+      t_deep: {description: "Flyover second for 'keep sinking' shot", default: "200"}
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools and fonts
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          pip install -q numpy pillow
+          mkdir -p fonts
+          curl -fsSL -o fonts/Anton-Regular.ttf https://github.com/google/fonts/raw/main/ofl/anton/Anton-Regular.ttf
+          curl -fsSL -o fonts/Montserrat-Black.ttf https://github.com/JulietaUla/Montserrat/raw/master/fonts/ttf/Montserrat-Black.ttf
+      - name: Render
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          T_CLOUDS: ${{ inputs.t_clouds }}
+          T_DARK: ${{ inputs.t_dark }}
+          T_DEEP: ${{ inputs.t_deep }}
+        run: python jupiter_v3/make.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jupiter-v3
+          path: |
+            out/jupiter_4k.mp4
+            out/preview_1080p.mp4
+            out/contact_sheet.jpg
+            out/flyover_sheet.jpg
+            out/CREDITS.txt
