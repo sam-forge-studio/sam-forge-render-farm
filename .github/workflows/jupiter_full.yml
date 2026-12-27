@@ -1,0 +1,50 @@
+name: Jupiter full video
+on:
+  workflow_dispatch:
+    inputs:
+      voice_id: {description: "Cosmara C1 voice id (used only if the name is not found)", default: "voice_wvdpg2l8bopn"}
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip project
+        run: |
+          zip=$(find . -name 'jupiter_full*.zip' | head -n 1)
+          if [ -z "$zip" ]; then echo "jupiter_full zip not found in the repo"; exit 1; fi
+          unzip -o -q "$zip"
+          test -f jupiter_full/make.py
+      - name: Tools and fonts
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          pip install -q numpy pillow faster-whisper requests
+          mkdir -p fonts out
+          curl -fsSL -o fonts/Anton-Regular.ttf https://github.com/google/fonts/raw/main/ofl/anton/Anton-Regular.ttf
+          curl -fsSL -o fonts/Montserrat-Black.ttf https://github.com/JulietaUla/Montserrat/raw/master/fonts/ttf/Montserrat-Black.ttf
+      - name: Saved voice (so a re-run does not use Gemini quota)
+        uses: actions/cache/restore@v4
+        with:
+          path: out/voice_raw.wav
+          key: voice-${{ hashFiles('jupiter_full/script.json') }}
+      - name: Render
+        env:
+          VOICE_ID: ${{ inputs.voice_id }}
+          GEMINI_API_KEY_COSMARA: ${{ secrets.GEMINI_API_KEY_COSMARA }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python jupiter_full/make.py
+      - name: Keep the voice
+        if: always() && hashFiles('out/voice_raw.wav') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: out/voice_raw.wav
+          key: voice-${{ hashFiles('jupiter_full/script.json') }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jupiter-full
+          path: |
+            out/full_4k.mp4
+            out/preview_1080p.mp4
+            out/contact_sheet.jpg
+            out/CREDITS.txt
