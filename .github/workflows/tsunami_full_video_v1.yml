@@ -1,0 +1,63 @@
+name: Tsunami Full Video v1
+
+on:
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Unzip the project
+        run: unzip -o tsunami_v1.zip
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+          pip install numpy pillow faster-whisper
+
+      - name: Get fonts
+        working-directory: tsunami
+        run: |
+          mkdir -p fonts
+          curl -fsSL --retry 3 -o fonts/Anton-Regular.ttf https://raw.githubusercontent.com/google/fonts/main/ofl/anton/Anton-Regular.ttf
+          curl -fsSL --retry 3 -o fonts/Montserrat-Black.ttf https://raw.githubusercontent.com/JulietaUla/Montserrat/master/fonts/ttf/Montserrat-Black.ttf
+
+      # keeps the recorded voice, so a re-run does not spend another Gemini request
+      - name: Restore saved voice
+        uses: actions/cache/restore@v4
+        with:
+          path: tsunami/out/voice_raw.*
+          key: tsunami-voice-${{ hashFiles('tsunami/script.json') }}
+        id: voice
+
+      - name: Render
+        working-directory: tsunami
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python make.py
+
+      - name: Save voice
+        if: always() && steps.voice.outputs.cache-hit != 'true' && hashFiles('tsunami/out/voice_raw.hash') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: tsunami/out/voice_raw.*
+          key: tsunami-voice-${{ hashFiles('tsunami/script.json') }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tsunami-full-video-v1
+          path: |
+            tsunami/out/full_4k.mp4
+            tsunami/out/preview.mp4
+            tsunami/out/thumbnail.jpg
+            tsunami/out/CREDITS.txt
