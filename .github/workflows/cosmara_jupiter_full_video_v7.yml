@@ -1,0 +1,39 @@
+name: Cosmara Jupiter Full Video v7
+on: workflow_dispatch
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Unzip project
+        run: unzip -o cosmara_jupiter_full_video_v7.zip
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          pip install numpy pillow faster-whisper
+      - name: Get fonts
+        run: |
+          mkdir -p fonts
+          curl -fL -o fonts/Anton-Regular.ttf https://github.com/google/fonts/raw/main/ofl/anton/Anton-Regular.ttf
+          curl -fL -o fonts/Montserrat-Black.ttf https://github.com/JulietaUla/Montserrat/raw/master/fonts/ttf/Montserrat-Black.ttf
+      - name: Render
+        env:
+          GEMINI_API_KEY_COSMARA: ${{ secrets.GEMINI_API_KEY_COSMARA }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python jupiter_full/make.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cosmara-jupiter-full-video-v7
+          path: |
+            out/full_4k.mp4
+            out/preview_1080p.mp4
+            out/thumbnail.jpg
+            out/contact_sheet.jpg
+            out/CREDITS.txt
