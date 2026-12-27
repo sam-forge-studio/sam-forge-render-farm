@@ -1,0 +1,64 @@
+name: Cosmara Jupiter Full Video v9
+
+on:
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Unzip the project
+        run: unzip -o cosmara_jupiter_full_video_v9.zip
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+          pip install numpy pillow faster-whisper
+
+      - name: Get fonts
+        working-directory: jupiter_full
+        run: |
+          mkdir -p fonts
+          curl -fsSL --retry 3 -o fonts/Anton-Regular.ttf https://raw.githubusercontent.com/google/fonts/main/ofl/anton/Anton-Regular.ttf
+          curl -fsSL --retry 3 -o fonts/Montserrat-Black.ttf https://raw.githubusercontent.com/JulietaUla/Montserrat/master/fonts/ttf/Montserrat-Black.ttf
+
+      # keeps the recorded voice, so a re-run does not spend another Gemini request
+      - name: Restore saved voice
+        uses: actions/cache/restore@v4
+        with:
+          path: jupiter_full/out/voice_raw.*
+          key: cosmara-voice-${{ hashFiles('jupiter_full/script.json') }}
+        id: voice
+
+      - name: Render
+        working-directory: jupiter_full
+        env:
+          GEMINI_API_KEY_COSMARA: ${{ secrets.GEMINI_API_KEY_COSMARA }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python make.py
+
+      - name: Save voice
+        if: always() && steps.voice.outputs.cache-hit != 'true' && hashFiles('jupiter_full/out/voice_raw.hash') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: jupiter_full/out/voice_raw.*
+          key: cosmara-voice-${{ hashFiles('jupiter_full/script.json') }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cosmara-jupiter-full-video-v9
+          path: |
+            jupiter_full/out/full_4k.mp4
+            jupiter_full/out/preview_1080p.mp4
+            jupiter_full/out/thumbnail.jpg
+            jupiter_full/out/contact_sheet.jpg
+            jupiter_full/out/CREDITS.txt
