@@ -11,6 +11,12 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
+      - name: Unzip project
+        run: |
+          zip=$(find . -name 'jupiter_v3*.zip' | head -n 1)
+          if [ -z "$zip" ]; then echo "jupiter_v3 zip not found in the repo"; exit 1; fi
+          unzip -o -q "$zip"
+          test -f jupiter_v3/make.py
       - name: Tools and fonts
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
