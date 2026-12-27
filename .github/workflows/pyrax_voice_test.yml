@@ -1,0 +1,92 @@
+name: PYRAX Voice Test
+on: workflow_dispatch
+jobs:
+  voices:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Design 3 voices and send to Telegram
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY_PYRAX }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          cat > voices.py <<'PY'
+          import base64, json, os, subprocess, time, urllib.error, urllib.request
+
+          API = "https://generativelanguage.googleapis.com/v1beta/"
+          MODEL = "gemini-3.8-flash-tts"
+          KEY = os.environ["GEMINI_API_KEY"]
+          TG = os.environ["TELEGRAM_BOT_TOKEN"]
+          CHAT = os.environ["TELEGRAM_CHAT_ID"]
+
+          SCRIPT = ("The sea just disappeared. You may have only minutes. "
+                    "Then the seafloor rises. The wave slows down, and all that energy has one place to go. Up. "
+                    "Sometimes the trough arrives first, and drags the sea away. Do not walk out to look. "
+                    "Don't wait for a siren. Run for high ground.")
+
+          VOICES = [
+              ("PYRAX A", "male",
+               "A man in his 50s with a deep, weathered, slightly gravelly voice and neutral international English. "
+               "He talks like a storyteller remembering a disaster he saw.",
+               "slow, grave and calm, long pauses, almost whispering the frightening parts"),
+              ("PYRAX B", "female",
+               "A woman in her late 30s with a low, firm, crisp voice and neutral international English. "
+               "She talks like an emergency commander speaking straight to the listener.",
+               "urgent but controlled, short clipped phrases, strong stress on action words"),
+              ("PYRAX C", "male",
+               "A man in his 40s with a rich, resonant baritone and neutral international English. "
+               "He is a cinematic documentary narrator whose delivery builds like a wave.",
+               "start hushed, grow faster and stronger, pause sharply before the word Up, never shout"),
+          ]
+
+          def post(path, body):
+              for attempt in range(4):
+                  req = urllib.request.Request(API + path, json.dumps(body).encode(),
+                                               {"x-goog-api-key": KEY, "Content-Type": "application/json"})
+                  try:
+                      return json.load(urllib.request.urlopen(req, timeout=300))
+                  except urllib.error.HTTPError as e:
+                      msg = e.read().decode()[:600]
+                      print(e.code, msg, flush=True)
+                      if e.code != 429 and e.code < 500:
+                          break
+                      time.sleep(30 * (attempt + 1))
+              raise RuntimeError("request failed: " + path)
+
+          def send(path, caption):
+              r = subprocess.run(["curl", "-sS", "-F", "chat_id=" + CHAT, "--form-string", "caption=" + caption,
+                                  "-F", "audio=@" + path, "https://api.telegram.org/bot%s/sendAudio" % TG],
+                                 capture_output=True, text=True)
+              if '"ok":true' not in r.stdout:
+                  raise RuntimeError("Telegram failed: " + r.stdout[:300])
+
+          failed = []
+          for name, gender, design, style in VOICES:
+              try:
+                  voice = post("voices", {"store": True, "voice": {
+                      "model": MODEL, "type": "prompted", "display_name": name, "gender": gender,
+                      "language_code": "en-US", "prompted": {"input": design}}})
+                  print(name, "voice id:", voice["id"], flush=True)
+                  out = post("interactions", {
+                      "model": MODEL,
+                      "input": [{"type": "user_input", "content": [{"type": "text", "text": SCRIPT,
+                                 "annotations": [{"type": "speech_metadata", "style": style}]}]}],
+                      "response_format": {"type": "audio"},
+                      "generation_config": {"speech_config": [{"voice": voice["id"]}]}})
+                  data = [c["data"] for s in out["steps"] if s.get("type") == "model_output"
+                          for c in s.get("content", []) if c.get("type") == "audio"][-1]
+                  wav, mp3 = name.replace(" ", "_") + ".wav", name.replace(" ", "_") + ".mp3"
+                  open(wav, "wb").write(base64.b64decode(data))
+                  subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", wav, "-b:a", "192k", mp3], check=True)
+                  send(mp3, "%s\nVoice ID: %s" % (name, voice["id"]))
+              except Exception as e:
+                  print(name, "FAILED:", e, flush=True)
+                  failed.append(name)
+
+          if failed:
+              raise SystemExit("Failed: " + ", ".join(failed))
+          PY
+          python3 voices.py
