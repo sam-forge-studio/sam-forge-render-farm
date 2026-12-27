@@ -1,0 +1,26 @@
+name: COSMARA Jupiter hook
+on: workflow_dispatch
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          unzip -q -o jupiter_hook.zip
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          pip install pillow numpy
+          mkdir -p fonts
+          curl -fL --retry 4 -o fonts/Montserrat-Black.ttf https://github.com/JulietaUla/Montserrat/raw/master/fonts/ttf/Montserrat-Black.ttf
+          curl -fL --retry 4 -o fonts/Anton-Regular.ttf https://github.com/google/fonts/raw/main/ofl/anton/Anton-Regular.ttf
+          python3 jupiter/make.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: jupiter-hook, path: out}
+      - env:
+          TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          API="https://api.telegram.org/bot$TOKEN"
+          curl -fsS --retry 3 -F chat_id="$CHAT" -F video=@out/preview_540p.mp4 -F supports_streaming=true "$API/sendVideo" >/dev/null
+          curl -fsS --retry 3 -F chat_id="$CHAT" -F photo=@out/contact_sheet.jpg -F caption="One frame per second" "$API/sendPhoto" >/dev/null
