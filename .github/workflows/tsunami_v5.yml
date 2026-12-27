@@ -1,0 +1,47 @@
+name: Tsunami Full Video v5
+on:
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Unzip the project
+        run: |
+          rm -rf tsunami_v4
+          unzip -o tsunami_v5.zip
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          pip install numpy pillow faster-whisper
+
+      - name: Get fonts
+        run: |
+          mkdir -p fonts
+          [ -f fonts/Anton-Regular.ttf ] || curl -fsSL -o fonts/Anton-Regular.ttf https://raw.githubusercontent.com/google/fonts/main/ofl/anton/Anton-Regular.ttf
+          [ -f fonts/Montserrat-Black.ttf ] || curl -fsSL -o fonts/Montserrat-Black.ttf https://raw.githubusercontent.com/JulietaUla/Montserrat/master/fonts/ttf/Montserrat-Black.ttf
+
+      - name: Render
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY_PYRAX }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python tsunami_v4/make.py
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: tsunami-v5
+          path: |
+            out/full_4k.mp4
+            out/preview.mp4
+            out/thumbnail.jpg
+            out/CREDITS.txt
