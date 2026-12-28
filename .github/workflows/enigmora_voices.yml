@@ -19,10 +19,12 @@ jobs:
           API, MODEL = "https://generativelanguage.googleapis.com/v1beta/", "gemini-3.8-flash-tts"
           LINE = ("In 1997, something deep in the ocean made a sound so loud that sensors thousands of kilometres apart "
                   "heard it. For years, nobody could say what it was.")
+          STYLE = "Energetic, suspenseful and alive, about 145 words per minute, short purposeful pauses, never sleepy."
           VOICES = (
-              ("ENIGMORA_A", "male", "The Deep Keeper", "A deep, low male voice in his 40s. Calm, intimate and mysterious, like telling a secret at night. Slow pace, long pauses before reveals, clear diction, never theatrical."),
+              ("ENIGMORA_D", "male", "The Hunter", "A punchy, energetic male voice in his late 20s. Excited and suspenseful, lively and clear, with short sharp pauses before reveals."),
+              ("ENIGMORA_E", "female", "The Insider", "A bright, intense female voice in her 30s. Sounds like she just uncovered a secret and cannot wait to tell it. Lively and crisp."),
+              ("ENIGMORA_F", "male", "The Trailer Voice", "A bold, resonant male voice in his 40s. Cinematic and urgent, with strong emphasis on key words."),
               ("ENIGMORA_B", "female", "The Explorer", "A warm, textured female voice in her 30s. Curious and quietly thrilled, like a researcher sharing a strange discovery. Medium pace, rising wonder, crisp and natural."),
-              ("ENIGMORA_C", "male", "The Archivist", "An older male voice with a soft rasp. Grave, measured and wise, like someone reading a sealed case file. Unhurried, with dry, controlled suspense."),
           )
 
           def call(path, body=None):
@@ -58,7 +60,7 @@ jobs:
                       vid = call("voices", {"store": True, "voice": {"model": MODEL, "type": "prompted", "display_name": name,
                                  "gender": gender, "language_code": "en-US", "prompted": {"input": prompt}}})["id"]
                   d = call("interactions", {"model": MODEL,
-                           "input": [{"type": "user_input", "content": [{"type": "text", "text": LINE}]}],
+                           "input": [{"type": "user_input", "content": [{"type": "text", "text": LINE, "annotations": [{"type": "speech_metadata", "style": STYLE}]}]}],
                            "response_format": {"type": "audio"}, "generation_config": {"speech_config": [{"voice": vid}]}})
                   data = base64.b64decode([c["data"] for s in d["steps"] if s.get("type") == "model_output"
                                            for c in s.get("content", []) if c.get("type") == "audio"][-1])
@@ -69,13 +71,15 @@ jobs:
                       with wave.open(path, "wb") as w:
                           w.setnchannels(1); w.setsampwidth(2); w.setframerate(24000); w.writeframes(data)
                   print("[voice]", name, vid)
-                  telegram("sendAudio", "-F", "audio=@" + path, "--form-string", "caption=%s, %s" % (name, title))
+                  with wave.open(path) as w: secs = w.getnframes() / w.getframerate()
+                  wpm = len(LINE.split()) / secs * 60
+                  telegram("sendAudio", "-F", "audio=@" + path, "--form-string", "caption=%s, %s (about %d words per minute)" % (name, title, wpm))
               except Exception as e:
                   failed.append("%s: %s" % (name, e)); print("[failed]", failed[-1])
           if failed:
               telegram("sendMessage", "--form-string", "text=ENIGMORA voices failed. " + " | ".join(failed)[:900])
               sys.exit(1)
-          telegram("sendMessage", "--form-string", "text=Listen to A, B and C, then tell me which one to lock in.")
+          telegram("sendMessage", "--form-string", "text=Listen to D, E, F and B, then tell me which one to lock in.")
           PY
           python3 voices.py
 
