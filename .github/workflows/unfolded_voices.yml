@@ -1,0 +1,107 @@
+name: UNFOLDED voice test
+on:
+  workflow_dispatch:
+
+jobs:
+  voices:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Design and test 3 voices
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY_UNFOLDED }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          cat > voices.py <<'PY'
+          import os, json, base64, wave, subprocess, urllib.request, urllib.error
+
+          API = "https://generativelanguage.googleapis.com/v1beta/"
+          KEY = os.environ["GEMINI_API_KEY"]
+          BOT, CHAT = os.environ["TELEGRAM_BOT_TOKEN"], os.environ["TELEGRAM_CHAT_ID"]
+          LINE = ("The door was locked. The lights were still on. And the one man who had the key "
+                  "said he was never there. For two years, everyone believed him.")
+          STYLE = "True crime narration, about 140 words per minute, clear deliberate pauses, restrained tension."
+          VOICES = [
+              ("Unfolded A", "male", "A man in his 40s with a low, dry, slightly gravelly voice, calm and precise like a veteran detective walking through a case file."),
+              ("Unfolded B", "female", "A woman in her 30s with a warm, low, smoky voice, intimate and quietly suspenseful, with clear diction."),
+              ("Unfolded C", "male", "A man in his 50s with a deep, rich, cinematic baritone, grave and authoritative like a prestige crime documentary."),
+          ]
+
+          def call(path, body=None):
+              req = urllib.request.Request(API + path, json.dumps(body).encode() if body else None,
+                                           {"x-goog-api-key": KEY, "Content-Type": "application/json"})
+              try:
+                  with urllib.request.urlopen(req, timeout=300) as r:
+                      return json.load(r)
+              except urllib.error.HTTPError as e:
+                  raise RuntimeError("%s %s" % (e.code, e.read()[:300]))
+
+          def telegram(method, *fields):
+              cmd = ["curl", "-fsS", "-o", "/dev/null", "https://api.telegram.org/bot%s/%s" % (BOT, method), "-F", "chat_id=" + CHAT]
+              for f in fields:
+                  cmd += ["-F", f]
+              if subprocess.run(cmd).returncode:
+                  raise RuntimeError("Telegram send failed")
+
+          def saved():
+              found, page = {}, ""
+              while True:
+                  d = call("voices?type=prompted" + page)
+                  for v in d.get("voices", []):
+                      found[v.get("display_name")] = v["id"]
+                  token = d.get("next_page_token") or d.get("nextPageToken")
+                  if not token:
+                      return found
+                  page = "&page_token=" + token
+
+          def speak(voice_id, path):
+              content = [{"type": "text", "text": LINE, "annotations": [{"type": "speech_metadata", "style": STYLE}]}]
+              errors = []
+              for model in ("gemini-3.8-flash-lite-tts", "gemini-3.8-flash-tts"):
+                  try:
+                      d = call("interactions", {"model": model, "input": [{"type": "user_input", "content": content}],
+                                                "response_format": {"type": "audio"},
+                                                "generation_config": {"speech_config": [{"voice": voice_id}]}})
+                      data = base64.b64decode([c["data"] for s in d["steps"] if s.get("type") == "model_output"
+                                               for c in s.get("content", []) if c.get("type") == "audio"][-1])
+                  except (RuntimeError, KeyError, IndexError) as e:
+                      errors.append("%s: %s" % (model, e))
+                      continue
+                  if data[:4] == b"RIFF":
+                      open(path, "wb").write(data)
+                  else:
+                      with wave.open(path, "wb") as w:
+                          w.setnchannels(1); w.setsampwidth(2); w.setframerate(24000); w.writeframes(data)
+                  return model
+              raise RuntimeError(" | ".join(errors))
+
+          os.makedirs("out", exist_ok=True)
+          failed = []
+          have = saved()
+          for name, gender, prompt in VOICES:
+              try:
+                  voice_id = have.get(name)      # reuse on a re-run, no duplicate voices
+                  if not voice_id:
+                      voice_id = call("voices", {"store": True, "voice": {
+                          "model": "gemini-3.8-flash-tts", "type": "prompted", "display_name": name,
+                          "gender": gender, "language_code": "en-US", "prompted": {"input": prompt}}})["id"]
+                  path = "out/%s.wav" % name.replace(" ", "_")
+                  model = speak(voice_id, path)
+                  telegram("sendAudio", "audio=@" + path, "title=" + name, "caption=%s (%s)" % (name, model))
+                  print("OK", name, voice_id)
+              except RuntimeError as e:
+                  failed.append("%s: %s" % (name, e))
+                  print("FAILED", failed[-1])
+          if failed:
+              telegram("sendMessage", "text=UNFOLDED voice test failed: " + " / ".join(failed)[:900])
+              raise SystemExit(1)
+          PY
+          python3 voices.py
+
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: unfolded-voices
+          path: out/*.wav
+          if-no-files-found: ignore
