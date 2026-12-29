@@ -1,0 +1,101 @@
+name: MECHORA Energy Voice Audition
+on:
+  workflow_dispatch:
+
+jobs:
+  voices:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Create and test voices
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY_MECHORA }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          cat > voices.py <<'PY'
+          import base64, json, os, subprocess, sys, urllib.request, urllib.error, wave
+          KEY = os.environ.get("GEMINI_API_KEY") or sys.exit("GEMINI_API_KEY_MECHORA secret is missing")
+          API, MODEL = "https://generativelanguage.googleapis.com/v1beta/", "gemini-3.8-flash-tts"
+          LINE = ("There is an explosive hidden right in front of your face. And in the next tenth of a second, it fires. "
+                  "On purpose! Missed it? Watch again, slowly.")
+          STYLE = ("High energy tech reveal, about 160 words per minute. Attack the first line, drive forward, "
+                   "hit the key words hard, short sharp pauses before reveals. Never flat, never sleepy.")
+          VOICES = (
+              ("MECHORA_E1", "male", "The Spark", "A male voice in his mid 20s with a bright, punchy tenor in American English. Very high energy, fast and excited, like showing a friend something unbelievable. Crisp consonants and big emphasis on surprises."),
+              ("MECHORA_E2", "male", "The Race Engineer", "A male voice in his 30s, medium-deep with an edge, in American English. Urgent, driving and intense, like counting down on a race team radio. Tight rhythm, confident, never shouting."),
+              ("MECHORA_E3", "female", "The Live Wire", "A female voice in her late 20s with a bright, bold mezzo in American English. Electric and fast, playful on the questions and explosive on the reveals. Very clear."),
+              ("MECHORA_E4", "male", "The Big Reveal", "A male voice in his 30s with a rich, powerful chest tone in American English. Blockbuster energy: builds tension low, then bursts with excitement on the reveal. Clear and fast."),
+              ("Mechora C2", "male", "Your current voice, for comparison", "A young adult male voice with a medium-deep, slightly gritty tone in conversational American English. Fast, charismatic explainer delivery with a strong driving rhythm, crisp articulation and controlled excitement."),
+          )
+
+          def call(path, body=None):
+              req = urllib.request.Request(API + path, data=json.dumps(body).encode() if body else None,
+                                           headers={"x-goog-api-key": KEY, "Content-Type": "application/json"})
+              try:
+                  return json.load(urllib.request.urlopen(req, timeout=300))
+              except urllib.error.HTTPError as e:
+                  raise RuntimeError("%s %s" % (e.code, e.read()[:300].decode(errors="replace")))
+
+          def key(name):               # "mechora_c2" and "Mechora C2" are the same saved voice
+              return "".join(ch for ch in name.lower() if ch.isalnum())
+
+          def saved():
+              found, page = {}, ""
+              while True:
+                  d = call("voices?type=prompted" + page)
+                  for v in d.get("voices", []): found[key(v.get("display_name", ""))] = v["id"]
+                  token = d.get("next_page_token") or d.get("nextPageToken")
+                  if not token: return found
+                  page = "&page_token=" + token
+
+          def telegram(method, *fields):
+              token, chat = os.environ.get("TELEGRAM_BOT_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID")
+              if not token or not chat: return
+              cmd = ["curl", "-sS", "--max-time", "300", "-K", "-", "--form-string", "chat_id=" + chat] + list(fields)
+              r = subprocess.run(cmd, input='url = "https://api.telegram.org/bot%s/%s"\n' % (token, method), capture_output=True, text=True)
+              print("[telegram]", method, "ok" if '"ok":true' in r.stdout else "FAILED " + (r.stdout or r.stderr)[:200])
+
+          os.makedirs("out", exist_ok=True)
+          have, failed = saved(), []
+          for name, gender, title, prompt in VOICES:
+              try:
+                  vid = have.get(key(name))          # already made: reuse it, so a re-run never makes duplicates
+                  if not vid:
+                      vid = call("voices", {"store": True, "voice": {"model": MODEL, "type": "prompted", "display_name": name,
+                                 "gender": gender, "language_code": "en-US", "prompted": {"input": prompt}}})["id"]
+                  for model in (MODEL, "gemini-3.8-flash-lite-tts"):      # Flash first, Flash-Lite as fallback
+                      try:
+                          d = call("interactions", {"model": model,
+                                   "input": [{"type": "user_input", "content": [{"type": "text", "text": LINE, "annotations": [{"type": "speech_metadata", "style": STYLE}]}]}],
+                                   "response_format": {"type": "audio"}, "generation_config": {"speech_config": [{"voice": vid}]}})
+                          break
+                      except RuntimeError:
+                          if model != MODEL: raise
+                  data = base64.b64decode([c["data"] for s in d["steps"] if s.get("type") == "model_output"
+                                           for c in s.get("content", []) if c.get("type") == "audio"][-1])
+                  path = "out/%s.wav" % name
+                  if data[:4] == b"RIFF":
+                      open(path, "wb").write(data)
+                  else:
+                      with wave.open(path, "wb") as w:
+                          w.setnchannels(1); w.setsampwidth(2); w.setframerate(24000); w.writeframes(data)
+                  print("[voice]", name, vid)
+                  with wave.open(path) as w: secs = w.getnframes() / w.getframerate()
+                  wpm = len(LINE.split()) / secs * 60
+                  telegram("sendAudio", "-F", "audio=@" + path, "--form-string", "caption=%s, %s (about %d words per minute, %s)" % (name, title, wpm, model))
+              except Exception as e:
+                  failed.append("%s: %s" % (name, e)); print("[failed]", failed[-1])
+          if failed:
+              telegram("sendMessage", "--form-string", "text=MECHORA voices failed. " + " | ".join(failed)[:900])
+              sys.exit(1)
+          telegram("sendMessage", "--form-string", "text=Listen to E1 to E4 and your current C2, then tell Claude which one to lock in.")
+          PY
+          python3 voices.py
+
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: mechora-voices
+          path: out/*.wav
+          if-no-files-found: ignore
