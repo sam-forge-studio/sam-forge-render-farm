@@ -1,0 +1,108 @@
+name: VAULTLINE voices
+
+on:
+  workflow_dispatch:
+
+jobs:
+  voices:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Design A, B, C and send samples
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY_VAULTLINE }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          mkdir -p out
+          cat > voices.py <<'PY'
+          import os, json, base64, wave, subprocess, urllib.request, urllib.error, urllib.parse
+
+          API = "https://generativelanguage.googleapis.com/v1beta/"
+          KEY = os.environ["GEMINI_API_KEY"]
+          MODEL = "gemini-3.8-flash-tts"
+          LINE = ("They showed you the car. They didn't show you the debt! Four hundred a month sounds small. "
+                  "But do the math: twenty six thousand dollars!")
+          VOICES = [
+              ("VAULTLINE A", "male",
+               "A deep, powerful male voice in his 30s with a neutral international English accent, rich, confident and magnetic, with crisp diction.",
+               "High-energy cinematic money story, bold and commanding, about 160 words per minute, hard emphasis on numbers, a short pause before the reveal."),
+              ("VAULTLINE B", "male",
+               "A bright, charismatic male voice in his late 20s with a neutral international English accent, lively, sharp and persuasive.",
+               "Fast, punchy creator energy, like revealing a money secret to a friend, about 165 words per minute, never shouting."),
+              ("VAULTLINE C", "female",
+               "A strong, dynamic female voice in her 30s with a neutral international English accent, warm, assured and clear.",
+               "Energetic investigative exposé, urgent and confident, about 160 words per minute, landing every number hard."),
+          ]
+
+          def call(path, body=None):
+              req = urllib.request.Request(API + path, data=json.dumps(body).encode() if body else None,
+                                           headers={"x-goog-api-key": KEY, "Content-Type": "application/json"})
+              try:
+                  return json.loads(urllib.request.urlopen(req, timeout=300).read())
+              except urllib.error.HTTPError as e:
+                  raise RuntimeError("%s %s" % (e.code, e.read().decode(errors="replace")[:400]))
+
+          def saved():
+              found, page = {}, ""
+              while True:
+                  d = call("voices?type=prompted" + page)
+                  for v in d.get("voices", []):
+                      found[v.get("display_name")] = v["id"]
+                  token = d.get("next_page_token") or d.get("nextPageToken")
+                  if not token:
+                      return found
+                  page = "&page_token=" + urllib.parse.quote(token)
+
+          def telegram(method, field, value, caption=""):
+              token, chat = os.environ.get("TELEGRAM_BOT_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID")
+              if not token or not chat:
+                  print("Telegram secrets missing, samples are in the artifact")
+                  return
+              cmd = ["curl", "-sS", "--max-time", "300", "-K", "-", "--form-string", "chat_id=" + chat]
+              if field == "text":
+                  cmd += ["--form-string", "text=" + value]
+              else:
+                  cmd += ["--form-string", "caption=" + caption, "-F", "%s=@%s" % (field, value)]
+              r = subprocess.run(cmd, input='url = "https://api.telegram.org/bot%s/%s"\n' % (token, method),
+                                 capture_output=True, text=True)
+              print("telegram", method, "ok" if '"ok":true' in r.stdout else "FAILED " + r.stdout[:200])
+
+          have, failed = saved(), []
+          for name, gender, design, style in VOICES:
+              try:
+                  if name not in have:  # never creates a duplicate on a second run
+                      have[name] = call("voices", {"store": True, "voice": {
+                          "model": MODEL, "type": "prompted", "display_name": name, "gender": gender,
+                          "language_code": "en-US", "prompted": {"input": design}}})["id"]
+                  d = call("interactions", {
+                      "model": MODEL,
+                      "input": [{"type": "user_input", "content": [{"type": "text", "text": LINE,
+                          "annotations": [{"type": "speech_metadata", "style": style}]}]}],
+                      "response_format": {"type": "audio"},
+                      "generation_config": {"speech_config": [{"voice": have[name]}]}})
+                  data = base64.b64decode([c["data"] for s in d["steps"] if s.get("type") == "model_output"
+                                           for c in s.get("content", []) if c.get("type") == "audio"][-1])
+                  path = "out/%s.wav" % name.replace(" ", "_")
+                  if data[:4] == b"RIFF":
+                      open(path, "wb").write(data)
+                  else:
+                      with wave.open(path, "wb") as w:
+                          w.setnchannels(1); w.setsampwidth(2); w.setframerate(24000); w.writeframes(data)
+                  telegram("sendDocument", "document", path, name)
+                  print(name, have[name], "done")
+              except Exception as e:
+                  print(name, "FAILED", e)
+                  failed.append(name)
+                  telegram("sendMessage", "text", "%s failed: %s" % (name, str(e)[:500]))
+          if failed:
+              raise SystemExit("Failed: " + ", ".join(failed))
+          PY
+          python3 voices.py
+
+      - name: Keep samples
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vaultline-voices
+          path: out/
