@@ -1,0 +1,49 @@
+name: VITALOR episode
+
+on:
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack
+        run: unzip -oq vitalor_v1.zip
+      - name: Install tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          pip install -q numpy pillow faster-whisper
+      - name: Restore saved voice
+        uses: actions/cache/restore@v4
+        with:
+          path: vitalor_v1/out/voice_raw.*
+          key: vitalor-voice-${{ hashFiles('vitalor_v1.zip') }}-${{ github.run_id }}
+          restore-keys: vitalor-voice-${{ hashFiles('vitalor_v1.zip') }}-
+      - name: Render
+        working-directory: vitalor_v1
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY_VITALOR }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python3 make.py
+      - name: Save voice
+        if: always() && hashFiles('vitalor_v1/out/voice_raw.hash') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: vitalor_v1/out/voice_raw.*
+          key: vitalor-voice-${{ hashFiles('vitalor_v1.zip') }}-${{ github.run_id }}
+      - name: Keep results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vitalor-episode-1
+          path: |
+            vitalor_v1/out/full_4k.mp4
+            vitalor_v1/out/preview.mp4
+            vitalor_v1/out/thumbnail.jpg
+            vitalor_v1/out/contact_sheet.jpg
+            vitalor_v1/out/CREDITS.txt
+            vitalor_v1/out/quality.txt
