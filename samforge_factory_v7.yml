@@ -1,0 +1,43 @@
+name: Unzip factory
+on:
+  push:
+    paths: ['samforge_factory_*.zip']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: {group: unzip, cancel-in-progress: false}
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack newest zip and commit
+        run: |
+          set -euo pipefail
+          ZIP=$(ls samforge_factory_*.zip 2>/dev/null | sort -V | tail -1 || true)
+          if [ -z "$ZIP" ]; then echo "No zip found"; exit 0; fi
+          TMP=$(mktemp -d)
+          unzip -tq "$ZIP" || { echo "Damaged zip"; exit 1; }
+          unzip -q "$ZIP" -d "$TMP"
+          [ -f "$TMP/engine/run.py" ] || { echo "engine/run.py missing"; exit 1; }
+          python3 -c 'import ast,pathlib,sys; [ast.parse(p.read_bytes(), str(p)) for p in pathlib.Path(sys.argv[1]).rglob("*.py")]' "$TMP"
+          # never overwrite saved data; .github cannot be changed by this token
+          if [ -d "$TMP/state" ]; then mkdir -p state; for f in "$TMP"/state/* "$TMP"/state/.keep; do [ -f "$f" ] && [ ! -e "state/$(basename "$f")" ] && cp "$f" state/ || true; done; fi
+          rm -rf "$TMP/state" "$TMP/.github"
+          cp -a "$TMP/." ./
+          git config user.name factory
+          git config user.email factory@users.noreply.github.com
+          git add -A
+          git diff --cached --quiet && exit 0
+          git commit -qm "unzip: $ZIP"
+          for i in 1 2 3 4 5; do git pull --rebase -q && git push -q && exit 0; sleep $((i*7)); done
+          exit 1
+      - name: Telegram result
+        if: always()
+        env:
+          TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+          RESULT: ${{ job.status }}
+        run: |
+          curl -sS --max-time 30 "https://api.telegram.org/bot$TOKEN/sendMessage" \
+            --data-urlencode "chat_id=$CHAT" --data-urlencode "text=Factory unzip: $RESULT" >/dev/null || true
