@@ -2,3 +2,4 @@ numpy
 pillow
 cairosvg
 faster-whisper
+av<19

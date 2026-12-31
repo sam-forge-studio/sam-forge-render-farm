@@ -120,12 +120,14 @@ def render(name, brand, script, voice, times, work, fonts, studio=None):
     enc.stdin.close()
     if enc.wait(): raise RuntimeError("ffmpeg failed")
     shots = []
-    for k in range(6):                                   # sample frames for the visual critic
-        p = work + "/shot%d.jpg" % k; at = starts[k * len(starts) // 6] + (ends[k * len(starts) // 6] - starts[k * len(starts) // 6]) * .85
+    for k in range(len(starts)):                         # one frame per scene for the visual critic
+        p = work + "/shot%d.jpg" % k; at = starts[k] + (ends[k] - starts[k]) * .85
         run("ffmpeg", "-v", "error", "-y", "-ss", "%.2f" % at, "-i", out, "-frames:v", "1", "-vf", "scale=540:960", p); shots.append(p)
     return out, shots, total
 
 def technical(video):
+    seen = run("ffmpeg", "-i", video, "-an", "-vf", "scale=270:480,blackdetect=d=1:pic_th=0.995:pix_th=0.03,freezedetect=n=-60dB:d=3", "-f", "null", "-").stderr
+    if "black_start" in seen or "freeze_start" in seen: raise RuntimeError("video has black or frozen frames")
     log = run("ffmpeg", "-i", video, "-af", "silencedetect=n=-40dB:d=2,volumedetect", "-f", "null", "-").stderr
     loud = re.search(r"mean_volume: (-?[\d.]+)", log)
     if "silence_start" in log or not loud or float(loud.group(1)) < -28: raise RuntimeError("audio is silent or too quiet")

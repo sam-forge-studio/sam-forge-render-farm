@@ -1,7 +1,7 @@
 """python engine/run.py BRAND   fills this brand's next empty posting slots."""
 import os, sys, json, shutil, tempfile, datetime as dt
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); sys.path.insert(0, HERE)
-import ai, write, media, publish, studios, extras, kit, premium, review, illus as art
+import ai, write, media, publish, studios, extras, kit, premium, review, selftest, illus as art
 
 BRANDS = json.load(open(HERE + "/brands.json"))
 LIVE = os.environ.get("LIVE") == "1"
@@ -66,15 +66,18 @@ def make(name, brand, key, state, extra):
             if rejected > 1 or not redo: script = None
             raise RuntimeError(why)
         except Exception as e:
+            if isinstance(e, (ImportError, NameError)) or "unexpected keyword argument" in str(e): raise   # a retry cannot fix code
             feedback = str(e)[:500]; print("[attempt %d] %s" % (attempt + 1, feedback), flush=True)
-            if feedback.startswith("length") or "is silent" in feedback: script = None
+            if feedback.startswith("length") or "is silent" in feedback or "black or frozen" in feedback: script = None
+            if "voice does not match" in feedback: voice = None
     if best: return best[1], best[2], False
     raise RuntimeError("3 attempts failed. Last: " + feedback)
 
 def preview(video):
     """Telegram bots cap uploads at 50 MB, so chat gets a small copy; the posted file stays 4K."""
-    small = video[:-4] + "_preview.mp4"
+    small = video[:-4] + "_%s_preview.mp4" % dt.datetime.now(dt.timezone.utc).strftime("%H%M%S")
     media.run("ffmpeg", "-v", "error", "-y", "-i", video, "-vf", "scale=540:960", "-crf", "27", "-c:a", "copy", small)
+    os.makedirs(ROOT + "/previews", exist_ok=True); shutil.copy(small, ROOT + "/previews/")   # kept even if Telegram fails
     return small
 
 def main(name):
@@ -83,6 +86,7 @@ def main(name):
     def save(): json.dump(state, open(path, "w"), indent=1)
     key = os.environ.get("GEMINI_KEY"); bkey = os.environ.get("BUFFER_KEY")
     if not key: raise RuntimeError("Gemini key missing")
+    selftest.run()
     chans, extra = [], ""
     if LIVE:
         chans = publish.channels(bkey)
@@ -132,9 +136,17 @@ def approve(name, tag):
     due, item = next((d, v) for d, v in state["slots"].items() if v.get("held") == tag)
     at = dt.datetime.now(dt.timezone.utc) + dt.timedelta(minutes=20)
     when = max(due, at.strftime("%Y-%m-%dT%H:%M:00.000Z")); key = os.environ["BUFFER_KEY"]
-    ids = [publish.schedule(key, c, BRANDS[name], item["script"], item["url"], when, item.get("thumb", "")) for c in publish.channels(key)]
+    sent = item.setdefault("sent", {})                       # saved per channel, so a retry never posts twice
+    def save(): json.dump(state, open(path, "w"), indent=1)
+    errors = []
+    for c in publish.channels(key):
+        if c["id"] in sent: continue
+        try: sent[c["id"]] = publish.schedule(key, c, BRANDS[name], item["script"], item["url"], when, item.get("thumb", "")); save()
+        except Exception as e: errors.append("%s: %s" % (c["service"], e))
+    if errors or not sent:
+        raise RuntimeError("approval incomplete, approve again to send only the missing ones. " + " | ".join(errors)[:500])
     if item.get("number"): premium.history(ROOT, name, item["number"], item["script"]["title"], when, "scheduled")
-    state["slots"][due] = {"posted": ids, "title": item["script"]["title"]}; json.dump(state, open(path, "w"), indent=1)
+    state["slots"][due] = {"posted": list(sent.values()), "title": item["script"]["title"]}; save()
 
 if __name__ == "__main__":
     name = sys.argv[1]; tag = os.environ.get("APPROVE", "")

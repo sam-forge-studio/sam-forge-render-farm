@@ -36,3 +36,10 @@ To stop everything: delete `LIVE` (previews continue) or disable the workflow.
 - Only broken or weak scenes are redrawn; script and voice are kept on the first retry.
 - One still per drawn scene is checked before rendering (engine/review.py).
 - Story shape, pacing, camera moves and cut order vary between episodes.
+
+## v10
+- av<19 pin; start-up self-test; no retries on code errors.
+- Approval saves each channel, so a retry skips the ones already scheduled.
+- Previews are kept 7 days on the run page. Labels are no longer cut mid-word.
+- One review frame per scene; black and frozen video is rejected.
+- Upload factory.yml to .github/workflows yourself.

@@ -18,7 +18,7 @@ Accent colour rgb{tuple(brand['accent'])}, dark background (do not draw it). Use
 Each svg is ONE complete document starting <svg xmlns="http://www.w3.org/2000/svg" and ending </svg>, with viewBox="0 0 1000 1000", no text elements, no images, no external links, no CSS, no filters.
 Top level holds <defs> then 3 to 8 <g> parts in back-to-front order. Each g has
 data-move="{'|'.join(MOVES)}" (spin for gears/orbits, slide for pistons/flow, pulse for heat/hearts), data-cx and data-cy (its pivot),
-and on at most 3 key parts data-label="max 16 characters" naming that part truthfully.
+and on at most 3 key parts data-label="max 16 characters, correctly spelled" naming that part truthfully.
 At least 12 shapes per illustration.
 You also DIRECT this brand's own studio characters and objects: {props}.
 Stage is 1080 wide, 1920 tall; keep subjects between y 450 and 1400 (people: y is their feet). For each beat give "cast": 0-5 of
@@ -40,6 +40,11 @@ def normalize(svg):
     s = re.sub(r"</?svg\b[^>]*>", "", s)
     return '<svg xmlns="%s" viewBox="0 0 1000 1000">%s</svg>' % (NS, s)
 
+def short(label, n=22):
+    """Cut a long label between words, never inside one."""
+    label = " ".join(str(label).split())
+    return label if len(label) <= n else (label[:n + 1].rsplit(" ", 1)[0] if " " in label[:n + 1] else label[:n])
+
 def parts(svg, size):
     """Rasterise every top-level group on its own, cropped, so it can move independently."""
     root = ET.fromstring(normalize(svg))
@@ -55,7 +60,7 @@ def parts(svg, size):
         move = g.get("data-move") if g.get("data-move") in MOVES else "still"
         try: pivot = (float(g.get("data-cx")) * k, float(g.get("data-cy")) * k)
         except (TypeError, ValueError): pivot = ((box[0] + box[2]) / 2, (box[1] + box[3]) / 2)
-        out.append({"im": im.crop(box), "box": box, "move": move, "pivot": pivot, "label": (g.get("data-label") or "")[:18],
+        out.append({"im": im.crop(box), "box": box, "move": move, "pivot": pivot, "label": short(g.get("data-label") or ""),
                     "on": g.get("data-on"), "hit": g.get("data-hit") == "1"})
     return out
 
