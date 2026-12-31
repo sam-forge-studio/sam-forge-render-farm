@@ -17,7 +17,7 @@ jobs:
     timeout-minutes: 150
     strategy:
       fail-fast: false
-      max-parallel: 1
+      max-parallel: 9
       matrix:
         brand: [COSMARA, AEONIS, MECHORA, VAULTLINE, MINDVEIL, PYRAX, UNFOLDED, ENIGMORA, VITALOR]
     steps:
@@ -45,10 +45,14 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python engine/run.py "$BRAND"
+      - name: Keep the preview
+        if: always() && steps.sel.outputs.go
+        uses: actions/upload-artifact@v4
+        with: {name: 'preview-${{ matrix.brand }}', path: previews/, if-no-files-found: ignore, retention-days: 7}
       - name: Save memory of topics and slots
         if: always() && steps.sel.outputs.go
         run: |
           git config user.name factory && git config user.email factory@users.noreply.github.com
           git add state && { ls studios/${{ matrix.brand }}/library/*.svg >/dev/null 2>&1 && git add studios/${{ matrix.brand }}/library || true; } && git diff --cached --quiet && exit 0
           git commit -qm "state: ${{ matrix.brand }}"
-          for i in 1 2 3 4 5; do git pull --rebase -q && git push -q && exit 0; sleep $((i*7)); done; exit 1
+          for i in $(seq 1 15); do git pull --rebase -q && git push -q && exit 0; git rebase --abort 2>/dev/null || true; sleep $((RANDOM % 20 + 3)); done; exit 1
