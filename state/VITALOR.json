@@ -1,6 +1,7 @@
 {
  "topics": [
-  "The Greater Omentum: The Abdomen's Wandering Rescue Patch"
+  "The Greater Omentum: The Abdomen's Wandering Rescue Patch",
+  "The Hyoid Bone: The Solitary Floating Anchor of the Throat"
  ],
  "slots": {},
  "made": {
@@ -40,6 +41,48 @@
    [
     64.8,
     "This floating apron never stops patrolling your inner organs. Follow Body Rescue for our next episode inside the human body!"
+   ]
+  ],
+  "The Hyoid Bone: The Solitary Floating Anchor of the Throat | Inside You": [
+   [
+    0.0,
+    "Right now, as you swallow your saliva, what is anchoring your throat?"
+   ],
+   [
+    4.5,
+    "You might guess your lower jawbone clamps down to lock the floor of your mouth in place."
+   ],
+   [
+    9.6,
+    "Or maybe you think the cervical vertebrae of your spine brace everything from behind."
+   ],
+   [
+    14.5,
+    "Neither does. The real anchor is the hyoid, a horseshoe-shaped bone in the front midline of your neck."
+   ],
+   [
+    21.9,
+    "Classed as an irregular bone, it has a central body and two pairs of horns, called greater and lesser cornua."
+   ],
+   [
+    28.0,
+    "Remarkably, it is the only bone in the human body not connected to any other bones."
+   ],
+   [
+    34.0,
+    "Instead of joints, muscles anchor it from anterior, posterior, and inferior directions, holding it suspended like an island."
+   ],
+   [
+    41.9,
+    "This solitary anchor aids in tongue movement, assists swallowing, and helps keep your upper airway open during sleep."
+   ],
+   [
+    49.3,
+    "What is most surprising is that an isolated bone with zero bony joints braces your tongue and larynx to make complex throat movements possible."
+   ],
+   [
+    58.2,
+    "So every time you swallow, thank this solitary floating anchor. Follow for the next episode of Inside You!"
    ]
   ]
  }
