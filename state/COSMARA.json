@@ -1,0 +1,50 @@
+{
+ "topics": [
+  "What if the Sun instantly collapsed into a black hole of the exact same mass?"
+ ],
+ "slots": {},
+ "made": {
+  "What If the Sun Became an Equal-Mass Black Hole? | What If": [
+   [
+    0.0,
+    "What if the Sun just collapsed into an equal-mass black hole? General relativity allows a black hole of any mass."
+   ],
+   [
+    8.3,
+    "By the no-hair theorem, this remnant would keep only three properties: mass, electric charge, and angular momentum."
+   ],
+   [
+    16.9,
+    "Now rewind. Gravitational collapse only happens when a massive star completely exhausts all its stellar energy sources."
+   ],
+   [
+    24.5,
+    "Below the Chandrasekhar limit, the core becomes a white dwarf. Below the Tolman-Oppenheimer-Volkoff limit, a neutron star forms."
+   ],
+   [
+    32.4,
+    "Only if the collapsing mass exceeds that limit will the crush continue until a black hole is formed."
+   ],
+   [
+    38.5,
+    "No known stellar process can make a black hole lighter than a few times the Sun's mass."
+   ],
+   [
+    43.5,
+    "Science's smallest known black hole holds three point three solar masses, spanning nineteen point five kilometers."
+   ],
+   [
+    49.7,
+    "For an equal-mass black hole to exist, density must be vastly higher, pointing toward primordial black holes."
+   ],
+   [
+    57.0,
+    "The strangest takeaway is that relativity allows this dark sphere, but stellar evolution forbids our Sun from making it."
+   ],
+   [
+    64.7,
+    "So if our Sun collapsed into an equal-mass black hole, no known stellar process could explain it. Follow for the next What If."
+   ]
+  ]
+ }
+}
