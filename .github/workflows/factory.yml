@@ -1,0 +1,54 @@
+name: SAM FORGE factory
+on:
+  schedule:
+    - cron: '7 2 * * *'
+    - cron: '7 8 * * *'
+    - cron: '7 17 * * *'
+  workflow_dispatch:
+    inputs:
+      brand: {description: 'One brand, or ALL', default: 'MECHORA'}
+      approve: {description: 'Held video tag to approve', default: ''}
+permissions:
+  contents: write
+concurrency: {group: factory, cancel-in-progress: false}
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        brand: [COSMARA, AEONIS, MECHORA, VAULTLINE, MINDVEIL, PYRAX, UNFOLDED, ENIGMORA, VITALOR]
+    steps:
+      - name: Selected?
+        id: sel
+        run: |
+          W="${{ github.event.inputs.brand }}"
+          if [ -z "$W" ] || [ "$W" = "ALL" ] || [ "$W" = "${{ matrix.brand }}" ]; then echo go=1 >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/checkout@v4
+        if: steps.sel.outputs.go
+      - uses: actions/setup-python@v5
+        if: steps.sel.outputs.go
+        with: {python-version: '3.12'}
+      - if: steps.sel.outputs.go
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg libcairo2 && pip install -q -r requirements.txt
+      - name: Make and schedule
+        if: steps.sel.outputs.go
+        env:
+          BRAND: ${{ matrix.brand }}
+          LIVE: ${{ vars.LIVE }}
+          APPROVE: ${{ github.event.inputs.approve }}
+          GH_TOKEN: ${{ github.token }}
+          GEMINI_KEY: ${{ secrets[format('GEMINI_API_KEY_{0}', matrix.brand)] }}
+          BUFFER_KEY: ${{ secrets[format('BUFFER_KEY_{0}', matrix.brand)] }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python engine/run.py "$BRAND"
+      - name: Save memory of topics and slots
+        if: always() && steps.sel.outputs.go
+        run: |
+          git config user.name factory && git config user.email factory@users.noreply.github.com
+          git add state && { ls studios/${{ matrix.brand }}/library/*.svg >/dev/null 2>&1 && git add studios/${{ matrix.brand }}/library || true; } && git diff --cached --quiet && exit 0
+          git commit -qm "state: ${{ matrix.brand }}"
+          for i in 1 2 3 4 5; do git pull --rebase -q && git push -q && exit 0; sleep $((i*7)); done; exit 1
