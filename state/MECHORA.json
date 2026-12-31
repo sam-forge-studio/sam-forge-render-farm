@@ -1,6 +1,7 @@
 {
  "topics": [
-  "Rotary Car Dumper: The massive mechanism that flips 120-ton freight cars upside down without uncoupling them"
+  "Rotary Car Dumper: The massive mechanism that flips 120-ton freight cars upside down without uncoupling them",
+  "Tuned Mass Damper: The 660-ton swinging pendulum preventing Taipei 101 from snapping in half during typhoons"
  ],
  "slots": {},
  "made": {
@@ -40,6 +41,44 @@
    [
     60.2,
     "So that steel coupler twists as the dumper rolls another car upside down. Follow Inside The Machine for the next reveal."
+   ]
+  ],
+  "How a 660-Ton Pendulum Saves Taipei 101 | Why It Doesn't Fail": [
+   [
+    0.0,
+    "What keeps the skyscraper floor beneath your feet from snapping in severe winds?"
+   ],
+   [
+    4.4,
+    "You might guess engineers just pack the walls with ultra-rigid steel beams. But wind can still push the top floors more than a meter sideways."
+   ],
+   [
+    12.1,
+    "Or maybe they anchor the foundation deeper underground? But ground anchors cannot eliminate harmonic resonance from seismic waves or wind gusts."
+   ],
+   [
+    20.1,
+    "The real defense is suspended right in the open: a tuned mass damper hanging between the eighty-seventh and ninety-second floors."
+   ],
+   [
+    28.1,
+    "Inside Taipei 101, this massive steel body weighs six hundred and sixty metric tons."
+   ],
+   [
+    34.1,
+    "Its oscillation frequency is tuned directly to the building's resonant frequency. When the skyscraper sways, the pendulum swings in opposition, reducing peak amplitude."
+   ],
+   [
+    42.9,
+    "Damped components resist the swinging mass, converting violent mechanical kinetic energy into heat to halt structural damage."
+   ],
+   [
+    49.6,
+    "Here is what makes this so astonishing: instead of brute-forcing strength with rigid walls, engineers let a giant free-hanging weight cancel destructive vibrations."
+   ],
+   [
+    59.2,
+    "That counterweight protects the skyscraper floor beneath you. Follow MECHORA for the next episode of Why It Doesn't Fail."
    ]
   ]
  }
