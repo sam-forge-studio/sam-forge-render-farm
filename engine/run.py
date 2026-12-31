@@ -1,7 +1,7 @@
 """python engine/run.py BRAND   fills this brand's next empty posting slots."""
 import os, sys, json, shutil, tempfile, datetime as dt
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); sys.path.insert(0, HERE)
-import ai, write, media, publish, studios, extras, kit, premium, illus as art
+import ai, write, media, publish, studios, extras, kit, premium, review, illus as art
 
 BRANDS = json.load(open(HERE + "/brands.json"))
 LIVE = os.environ.get("LIVE") == "1"
@@ -17,36 +17,57 @@ def open_slots(brand, state, now):
     return sorted(out)
 
 def make(name, brand, key, state, extra):
-    """Returns (script, video, passed). The bar is the brand's own base video."""
-    feedback, best = "", None
+    """Returns (script, video, passed). The bar is the brand's own base video.
+    A retry keeps the script and voice and redraws only the weak scenes; a second rejection starts fresh."""
+    feedback, best, script, voice, redo, rejected = "", None, None, None, None, 0
     studio = studios.load(name); ref = "%s/studios/%s/ref.jpg" % (ROOT, name)
     for attempt in range(3):
         work = tempfile.mkdtemp()
         try:
-            series = extras.SERIES[name][len(state["topics"]) % 2]
-            script = write.topic_and_script(key, name, brand, state["topics"], extra, feedback, series)
-            script["series"] = series; script["number"] = state.get("count", 0) + 1
-            script["badge"] = "%s #%03d" % (premium.BADGE.get(name, series).upper(), script["number"]); script["title"] = "%s | %s" % (script["title"][:70], series)
-            extras.photos(script, name, work)
-            art.illustrate(key, script, brand, studio[1], extras.library(name))
-            voice = ai.speak(key, brand, script["beats"], work + "/voice.wav")
-            words = [w for b in script["beats"] for w in b["say"].split()]
-            video, shots, _ = media.render(name, brand, script, voice, media.word_times(voice, words), work, ROOT + "/fonts", studio)
+            if script is None:
+                series = extras.SERIES[name][len(state["topics"]) % 2]
+                new_script = write.topic_and_script(key, name, brand, state["topics"], extra, feedback, series)
+                new_script["series"] = series; new_script["number"] = state.get("count", 0) + 1
+                new_script["badge"] = "%s #%03d" % (premium.BADGE.get(name, series).upper(), new_script["number"])
+                new_script["title"] = "%s | %s" % (new_script["title"][:70], series)
+                extras.photos(new_script, name, work)
+                script, voice, redo, drawn = new_script, None, None, False
+            stage = kit.Stage(brand, name, studio)
+            if not drawn or redo:
+                art.illustrate(key, script, brand, studio[1], extras.library(name), only=redo)
+                drawn, redo = True, None
+                weak = review.bad_scenes(key, stage, script, work)
+                if weak:
+                    print("[review] redrawing", weak, flush=True)
+                    art.illustrate(key, script, brand, studio[1], extras.library(name), only=weak)
+            if voice is None:
+                spoken = ai.speak(key, brand, script["beats"], work + "/voice.wav")
+                words = [w for b in script["beats"] for w in b["say"].split()]
+                times = media.word_times(spoken, words); voice = spoken
+            video, shots, _ = media.render(name, brand, script, voice, times, work, ROOT + "/fonts", studio)
             media.technical(video)
-            extras.cover(kit.Stage(brand, name, studio), script, series, video[:-4] + "_cover.jpg")
+            extras.cover(stage, script, script["series"], video[:-4] + "_cover.jpg")
             has = os.path.exists(ref)
             verdict = ai.ask(key, ("The FIRST image is a contact sheet from this brand's hand-made base video; the rest are frames from a new video. "
                              if has else "These are frames from a new short video. ") +
                              "Score art direction, detail, depth and clarity from 1 to 10 for the base (8 if there is none) and for the new one. "
                              "List real defects: clipped or overlapping text, parts off screen, wrong labels, empty scenes, pictures not matching this script: "
-                             + json.dumps([{"say": b["say"], "kind": b["kind"], "archive_photo": (b.get("image") or {}).get("title")} for b in script["beats"]]) +
-                             ' Return JSON {"base":int,"new":int,"defects":[str]}', ([ref] if has else []) + shots)
+                             + json.dumps([{"i": i, "say": b["say"], "kind": b["kind"], "archive_photo": (b.get("image") or {}).get("title")} for i, b in enumerate(script["beats"])]) +
+                             ' Return JSON {"base":int,"new":int,"defects":[str],"bad_scenes":[{"i":int,"problem":str}]}', ([ref] if has else []) + shots)
             new, base, bad = int(verdict["new"]), int(verdict["base"]), verdict.get("defects") or []
             if not bad and new >= base: extras.keep(name, script); return script, video, True
-            if best is None or new - len(bad) > best[0]: best = (new - len(bad), script, video)
-            raise RuntimeError("scored %d against base %d: %s" % (new, base, "; ".join(bad)[:400]))
+            if best is None or new - len(bad) > best[0]:
+                best = (new - len(bad), dict(script, beats=[dict(b) for b in script["beats"]]), video)
+            rejected += 1
+            try: redo = {int(x["i"]): str(x["problem"])[:200] for x in verdict.get("bad_scenes") or []
+                         if script["beats"][int(x["i"])]["kind"] in art.ARTED}
+            except (KeyError, ValueError, TypeError, IndexError): redo = None
+            why = "scored %d against base %d: %s" % (new, base, "; ".join(bad)[:400])
+            if rejected > 1 or not redo: script = None
+            raise RuntimeError(why)
         except Exception as e:
             feedback = str(e)[:500]; print("[attempt %d] %s" % (attempt + 1, feedback), flush=True)
+            if feedback.startswith("length") or "is silent" in feedback: script = None
     if best: return best[1], best[2], False
     raise RuntimeError("3 attempts failed. Last: " + feedback)
 

@@ -12,6 +12,11 @@ scale {title, items[2-4] of {name, value, unit}}   size comparison, same unit
 zoom {title, items[2-3]}           nested, big to small
 points {title, items[2-4]}         short list"""
 
+SHAPES = ["open on the strangest moment, then rewind to how it happens", "a question, two wrong guesses, then the real answer",
+          "follow one object or signal through every step", "compare it with something from daily life, then show where that breaks",
+          "a countdown toward the key moment", "start with the failure, then show what prevents it", "build from smallest part to whole"]
+PACES = ["quick punchy beats", "slow build then fast payoff", "steady, with one long pause-worthy reveal"]
+
 def topic_and_script(key, name, brand, done, lessons, feedback="", series=""):
     pick = ask(key, f"""You plan short videos for {name}. Territory: {brand['niche']}.
 Propose 6 specific, surprising topics not similar to any of these: {json.dumps(done[-200:])}
@@ -24,6 +29,8 @@ Return JSON {{"topics":[{{"topic":str,"wikipedia":"exact English Wikipedia artic
     else: raise RuntimeError("no topic had a usable source")
     s = ask(key, f"""Write a 70-85 second vertical video for {name} about: {t['topic']}
 Use ONLY facts found in SOURCE. Delivery: {brand['delivery']}.
+Story shape for this episode: {SHAPES[len(done) % len(SHAPES)]}. Pacing: {PACES[len(done) % len(PACES)]}. Choose the order of visual kinds to suit this topic.
+Include one beat with a clear point of view: why this matters or what is most surprising, framed as a takeaway, adding no new facts.
 175 to 200 spoken words in 9 to 11 beats. Simple English, short sentences.
 The first beat is kind "hook" and its first sentence lands within 2 seconds. Offer 3 different hooks and choose the strongest. This brand's hook style: {premium.HOOKS[name]}.
 The last beat flows back into the opening. Each beat has a visual showing what is being said. Use at least 4 different kinds. On-screen text under 22 characters each.
@@ -39,7 +46,7 @@ SOURCE:
 {source}""")
     s.update(topic=t["topic"], source=url)
     check = ask(key, f"""You are a strict fact checker. Compare every claim and number in SCRIPT with SOURCE.
-Reject anything unsupported, exaggerated or misleading, any medical or financial advice, and anything outside: {brand['niche']}.
+A takeaway clearly framed as opinion is allowed if it adds no new fact. Reject anything unsupported, exaggerated or misleading, any medical or financial advice, and anything outside: {brand['niche']}.
 Return JSON {{"pass":bool,"problems":[str]}}
 SCRIPT: {json.dumps(s)}
 SOURCE: {source}""")

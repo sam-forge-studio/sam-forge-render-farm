@@ -93,6 +93,7 @@ def render(name, brand, script, voice, times, work, fonts, studio=None):
         "-i", work + "/mix.m4a", "-vf", "ass=%s/cap.ass:fontsdir=%s,format=yuv420p" % (work, fonts), "-c:v", "libx264", "-preset", "veryfast",
         "-crf", "20", "-maxrate", "24M", "-bufsize", "48M", "-c:a", "copy", "-shortest", "-movflags", "+faststart", out], stdin=subprocess.PIPE)
     b = 0
+    seed = sum(map(ord, str(script.get("topic", ""))))             # camera and cuts differ from episode to episode
     for f in range(int(total * FPS)):
         now = f / FPS
         while now >= ends[b] and b < len(ends) - 1: b += 1
@@ -101,10 +102,16 @@ def render(name, brand, script, voice, times, work, fonts, studio=None):
         q = t / .28
         if b and 0 <= q < 1:
             old = stage.frame(script["beats"][b - 1], ends[b - 1] - starts[b - 1], ends[b - 1] - starts[b - 1], now, total)
-            im = premium.cut(old, im, q, b % 3, tuple(brand["accent"]))
+            im = premium.cut(old, im, q, (b + seed) % 3, tuple(brand["accent"]))
         if b == 0 and t < .7:                                 # open already moving
             z = 1 + .28 * (1 - t / .7) ** 2; w, h = im.size
             im = im.resize((w, h), Image.BILINEAR, box=(w / 2 - w / 2 / z, h * .44 - h * .44 / z, w / 2 + w / 2 / z, h * .44 + h * .56 / z))
+        move = (seed + b * (1 + seed % 3)) % 4
+        if move:                                              # drift left, drift right or pull back
+            p = min(t / max(ends[b] - starts[b], .1), 1); w, h = im.size
+            z = 1.05 - (.05 * p if move == 3 else .01)
+            dx = 0 if move == 3 else (p - .5) * (w - w / z) * (1 if move == 1 else -1)
+            im = im.resize((w, h), Image.BILINEAR, box=(w / 2 - w / 2 / z + dx, h / 2 - h / 2 / z, w / 2 + w / 2 / z + dx, h / 2 + h / 2 / z))
         premium.signature(name, im, script, b, t, now, tuple(brand["accent"]), tuple(brand["bg"]))
         if f == 0: first = im.copy()
         left = total - now

@@ -15,7 +15,7 @@ def prompt(script, brand, props):
     return f"""You are a senior motion-graphics illustrator. Draw one detailed, realistic-proportion illustration for EACH beat below.
 It must SHOW the object or process being said, as a cutaway or close-up, never boxes with words.
 Accent colour rgb{tuple(brand['accent'])}, dark background (do not draw it). Use linearGradient/radialGradient for volume, highlights and shadows.
-Each svg: viewBox="0 0 1000 1000", no text elements, no images, no external links, no CSS, no filters.
+Each svg is ONE complete document starting <svg xmlns="http://www.w3.org/2000/svg" and ending </svg>, with viewBox="0 0 1000 1000", no text elements, no images, no external links, no CSS, no filters.
 Top level holds <defs> then 3 to 8 <g> parts in back-to-front order. Each g has
 data-move="{'|'.join(MOVES)}" (spin for gears/orbits, slide for pistons/flow, pulse for heat/hearts), data-cx and data-cy (its pivot),
 and on at most 3 key parts data-label="max 16 characters" naming that part truthfully.
@@ -30,9 +30,19 @@ Use the studio parts whenever they fit the words; set "svg" to "" when they alre
 Return JSON {{"art":[{{"i":int,"cast":[],"svg":str,"drawing":str}}]}}
 BEATS: {json.dumps(beats)}"""
 
+def normalize(svg):
+    """One complete <svg> document, even when the model sends bare parts, code fences or no namespace."""
+    s = re.sub(r"<\?xml.*?\?>|<!DOCTYPE.*?>|```(?:svg|xml)?", "", str(svg), flags=re.S).strip()
+    whole = re.match(r"<svg\b[^>]*?(?<!/)>", s)
+    if whole and s.endswith("</svg>"):
+        if "xmlns=" not in whole.group(): s = s.replace("<svg", '<svg xmlns="%s"' % NS, 1)
+        return s
+    s = re.sub(r"</?svg\b[^>]*>", "", s)
+    return '<svg xmlns="%s" viewBox="0 0 1000 1000">%s</svg>' % (NS, s)
+
 def parts(svg, size):
     """Rasterise every top-level group on its own, cropped, so it can move independently."""
-    root = ET.fromstring(svg)
+    root = ET.fromstring(normalize(svg))
     defs = [e for e in root.iter("{%s}defs" % NS)] + [e for e in root if e.tag.split("}")[-1] in ("linearGradient", "radialGradient")]
     out = []
     for g in [e for e in root if e.tag == "{%s}g" % NS]:
@@ -49,26 +59,39 @@ def parts(svg, size):
                     "on": g.get("data-on"), "hit": g.get("data-hit") == "1"})
     return out
 
-def illustrate(key, script, brand, props, lib=None, size=2040):
-    made, lib = 0, lib or {}
-    for b in script["beats"]:
-        for k in ("art", "cast", "svg_source", "drawing"): b.pop(k, None)
-    for a in ask(key, prompt(script, brand, sorted(props) + sorted(lib)))["art"]:
-        try:
-            beat = script["beats"][int(a["i"])]
-            cast = [c for c in a.get("cast") or [] if c.get("prop") in props or c.get("prop") in lib]
-            for c in cast:
-                for k in ("x", "y", "s"): c[k] = float(c[k]); c[k + "2"] = float(c.get(k + "2", c[k]))
-                c["s"], c["s2"] = (min(max(c[k], .3), 2.2) for k in ("s", "s2"))
-            drawing = parts(a["svg"], size) if a.get("svg") else []
-            if drawing: beat["svg_source"], beat["drawing"] = a["svg"], str(a.get("drawing") or "")
-            for c in [c for c in cast if c["prop"] in lib]:          # a saved drawing returns as moving parts
-                drawing = drawing or parts(lib[c["prop"]], size); cast.remove(c)
-            if cast or len(drawing) >= 2: beat["cast"], beat["art"] = cast, drawing; made += 1
-        except Exception as e:
-            print("[art] beat skipped:", str(e)[:200])
-    need = sum(b["kind"] in ARTED for b in script["beats"])
-    if made < .8 * need: raise RuntimeError("only %d of %d scenes were usable" % (made, need))
+def illustrate(key, script, brand, props, lib=None, size=2040, only=None):
+    """only = {beat index: what was wrong}: redraw those scenes and keep the rest. Broken scenes get two repairs."""
+    lib = lib or {}
+    arted = [i for i, b in enumerate(script["beats"]) if b["kind"] in ARTED]
+    todo = {int(i): str(v) for i, v in only.items() if int(i) in arted} if only else {i: "" for i in arted}
+    for round_ in range(3):
+        if not todo: break
+        for i in todo:
+            for k in ("art", "cast", "svg_source", "drawing"): script["beats"][i].pop(k, None)
+        view = dict(script, beats=[b if i in todo else dict(b, kind="done") for i, b in enumerate(script["beats"])])
+        notes = {i: v for i, v in todo.items() if v}
+        extra = ("\nThe last drawings for these beats were rejected. Fix this: " + json.dumps(notes)) if notes else ""
+        for a in ask(key, prompt(view, brand, sorted(props) + sorted(lib)) + extra)["art"]:
+            try:
+                i = int(a["i"])
+                if i not in todo: continue
+                beat = script["beats"][i]
+                cast = [c for c in a.get("cast") or [] if c.get("prop") in props or c.get("prop") in lib]
+                for c in cast:
+                    for k in ("x", "y", "s"): c[k] = float(c[k]); c[k + "2"] = float(c.get(k + "2", c[k]))
+                    c["s"], c["s2"] = (min(max(c[k], .3), 2.2) for k in ("s", "s2"))
+                svg = normalize(a["svg"]) if a.get("svg") else ""
+                drawing = parts(svg, size) if svg else []
+                if drawing: beat["svg_source"], beat["drawing"] = svg, str(a.get("drawing") or "")
+                for c in [c for c in cast if c["prop"] in lib]:          # a saved drawing returns as moving parts
+                    drawing = drawing or parts(lib[c["prop"]], size); cast.remove(c)
+                if cast or len(drawing) >= 2: beat["cast"], beat["art"] = cast, drawing; todo.pop(i)
+                else: todo[i] = "drawing was empty or had fewer than 2 <g> parts"
+            except Exception as e:
+                print("[art] beat skipped:", str(e)[:200], "| starts:", str(a.get("svg"))[:160] if isinstance(a, dict) else a)
+                if isinstance(a, dict) and str(a.get("i")).isdigit() and int(a["i"]) in todo: todo[int(a["i"])] = str(e)[:200]
+    made = sum(bool(script["beats"][i].get("art") or script["beats"][i].get("cast")) for i in arted)
+    if made < .8 * len(arted): raise RuntimeError("only %d of %d scenes were usable" % (made, len(arted)))
 
 def paint(canvas, art, t, dur, now, left, top):
     """Parts fly in one after another, then keep moving. Returns label anchors in canvas pixels."""

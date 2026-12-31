@@ -149,9 +149,9 @@ def light(name, im, now, a):
     im.paste(a, (0, 0), m)
 
 def history(root, name, number, title, due, status):
-    """state/history.csv: one row per video, updated in place when its status changes."""
+    """state/history_BRAND.csv: one row per video, updated in place when its status changes."""
     import datetime as dt
-    path = root + "/state/history.csv"; head = ["channel", "number", "title", "day", "date", "year", "time_utc", "status"]
+    path = root + "/state/history_%s.csv" % name; head = ["channel", "number", "title", "day", "date", "year", "time_utc", "status"]
     rows = list(csv.reader(open(path)))[1:] if os.path.exists(path) else []
     at = dt.datetime.strptime(due[:16], "%Y-%m-%dT%H:%M")
     rows = [r for r in rows if not (r[0] == name and r[1] == "#%03d" % number)]
