@@ -1,0 +1,17 @@
+{
+ "voice_names": ["Mindveil C3"],
+ "style_base": "Dark psychology narration: a calm, magnetic man speaking close to the listener, about 140 words per minute. Controlled tension, short sharp pauses before reveals. Never shouty, never sleepy.",
+ "beats": [
+  {"shot": "hook", "style": "quiet warning, instant grip", "text": "Watch this crash. Someone can edit your memory of it."},
+  {"shot": "trap", "style": "casual, innocent question", "text": "Tell me. How fast were the cars going when they smashed into each other?"},
+  {"shot": "ask", "style": "direct challenge", "text": "Now, did you see broken glass? Answer before I show you."},
+  {"shot": "rewind", "style": "sharp reveal", "text": "Look again. Crushed metal, but not one piece of glass."},
+  {"shot": "rewrite", "style": "hushed, unsettling", "text": "Smashed sounds violent. Violent crashes break glass. So your mind may quietly add it."},
+  {"shot": "study", "style": "clear, factual", "text": "In nineteen seventy four, Elizabeth Loftus and John Palmer showed students a film of a crash, then asked about speed."},
+  {"shot": "numbers", "style": "measured, let each number land", "text": "A week later, sixteen of fifty who heard smashed remembered glass. With the word hit, only seven."},
+  {"shot": "real", "style": "personal, pointed", "text": "Now picture someone asking, why were you yelling at me? The question has already decided that you yelled."},
+  {"shot": "repeat", "style": "low, ominous", "text": "Hear their version often enough, and it may start to feel like yours."},
+  {"shot": "defense", "style": "firm, empowering", "text": "So protect it. Write down what happened early. And when a question carries an answer, say, that is not how I remember it."},
+  {"shot": "loop", "style": "teasing, unfinished, do not complete the sentence", "text": "Still sure you saw glass? Then go back and"}
+ ]
+}

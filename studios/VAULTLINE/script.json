@@ -1,0 +1,48 @@
+{
+ "voice_names": [
+  "VAULTLINE A"
+ ],
+ "style_base": "High-energy money story, punchy, bold and confident, about 145 words per minute, sharp emphasis on numbers, short hard pauses before reveals, never shouting.",
+ "beats": [
+  {
+   "style": "urgent punchy hook, hit both sentences hard",
+   "text": "They showed you the car. They didn't show you the debt."
+  },
+  {
+   "style": "vivid and exciting, building the dream",
+   "text": "Black paint. Warm lights. That new smell. For one perfect minute, it feels like you finally made it."
+  },
+  {
+   "style": "sly and lively salesman impression, then knowing",
+   "text": "Then the salesman smiles and says, only four hundred a month. It sounds small. That is the point."
+  },
+  {
+   "style": "playful direct challenge",
+   "text": "Here is an example. Two thousand down, four hundred a month, five years. Guess the real total."
+  },
+  {
+   "style": "brisk and clear, building momentum",
+   "text": "Watch it add up. You put down two thousand. Then you pay four hundred, every month, for sixty months."
+  },
+  {
+   "style": "driving, intense, then explode on the number",
+   "text": "Do the math he didn't say out loud. Twenty six thousand dollars. For a car with a price tag of twenty thousand. That extra six thousand? Mostly interest."
+  },
+  {
+   "style": "serious and urgent warning",
+   "text": "And while you keep paying, the car is usually losing value. Early on, you can owe more than it's worth. Sell it then, and the debt can follow you home."
+  },
+  {
+   "style": "fired up, practical, coaching",
+   "text": "So before you sign anything, do one thing. Multiply the monthly payment by the number of months. Add your deposit and any fees. Then compare that total, not the payment."
+  },
+  {
+   "style": "warm, strong, motivating",
+   "text": "Wanting nice things isn't the problem. Buying them blind is. This won't make you rich. But it can stop one quiet mistake from following you for years."
+  },
+  {
+   "style": "unfinished, rising, do not complete the sentence",
+   "text": "Because the next time something shines, remember"
+  }
+ ]
+}

@@ -1,0 +1,18 @@
+{
+ "voice_names": ["ENIGMORA_F"],
+ "style_base": "Cinematic ocean mystery, energetic, suspenseful and alive, about 145 words per minute, short purposeful pauses, never sleepy.",
+ "beats": [
+  {"shot": "hook", "style": "urgent hook", "text": "Turn your sound up. Something in the ocean roared, louder than any whale."},
+  {"shot": "year", "style": "setting the scene", "text": "It is nineteen ninety seven. Underwater microphones in the Pacific are listening for volcanoes."},
+  {"shot": "rise", "style": "rising tension", "text": "Then this rises out of the deep."},
+  {"shot": "nick", "style": "awed", "text": "Scientists nicknamed it the Bloop. You are hearing it sped up sixteen times."},
+  {"shot": "map", "style": "awed, let the number land", "text": "Sensors more than three thousand kilometres apart picked it up."},
+  {"shot": "guess", "style": "direct challenge", "text": "So what made it? A whale, a monster, or ice? Guess now."},
+  {"shot": "monster", "style": "thrilled, conspiratorial", "text": "Some imagined a leviathan, far bigger than a blue whale, hiding where nobody can see."},
+  {"shot": "south", "style": "building", "text": "But scientists kept listening, closer and closer to Antarctica."},
+  {"shot": "ice", "style": "hushed, pointed", "text": "Now listen to this. It is an iceberg, grinding in the dark."},
+  {"shot": "match", "style": "clear, factual", "text": "And icequakes from breaking icebergs made sound pictures very similar to the Bloop."},
+  {"shot": "reveal", "style": "confident, satisfying", "text": "No creature. No leviathan. The roar was ice."},
+  {"shot": "loop", "style": "unfinished, rising, do not complete the sentence", "text": "So the next time the deep goes quiet, listen, because somewhere down there"}
+ ]
+}

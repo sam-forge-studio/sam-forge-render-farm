@@ -1,0 +1,46 @@
+{
+ "voice_name": "PYRAX C",
+ "style_base": "Cinematic documentary delivery, unhurried, about 140 words per minute, clear pauses, never shout.",
+ "beats": [
+  {
+   "style": "urgent, hushed",
+   "text": "The sea is acting strange. You may have only minutes."
+  },
+  {
+   "style": "playful, intriguing challenge",
+   "text": "How fast can a tsunami cross the deep ocean? Like a car, a train, or a jet plane? Guess now."
+  },
+  {
+   "style": "calm storytelling",
+   "text": "December 2004. A beach in Thailand. Ten year old Tilly Smith sees the water bubbling, like the froth on a beer."
+  },
+  {
+   "style": "leaning in",
+   "text": "Two weeks earlier, her geography teacher had shown the class what that can mean."
+  },
+  {
+   "style": "building tension",
+   "text": "Far away, under the ocean, a giant earthquake had snapped the seafloor upward, and lifted all the water above it."
+  },
+  {
+   "style": "driving, awed",
+   "text": "That wave was racing. In deep water, a tsunami can travel five hundred miles an hour, yet be only a foot high."
+  },
+  {
+   "style": "rising, sharp pause before the last word",
+   "text": "Near the shore, it slows down, and all that energy has one place to go. Up."
+  },
+  {
+   "style": "warm relief",
+   "text": "Tilly told her parents. They warned others, and the beach was cleared. She is credited with saving about a hundred people."
+  },
+  {
+   "style": "urgent, strong",
+   "text": "So if the ground shakes hard or long, if the sea roars, or pulls back, do not walk out to look. Don't wait for a siren. Run for high ground."
+  },
+  {
+   "style": "unfinished, rising tone, do not complete the sentence",
+   "text": "More waves can follow for hours, so stay there. Because one day, you might notice that"
+  }
+ ]
+}

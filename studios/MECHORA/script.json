@@ -1,0 +1,44 @@
+{
+ "voice_names": [
+  "MECHORA_E4"
+ ],
+ "style_base": "Big reveal energy, confident tech documentary delivery, lively but clear, about 160 words per minute, short natural pauses, questions sound like real questions.",
+ "beats": [
+  {
+   "style": "low, ominous, intimate, with a short pause after",
+   "text": "There's an explosive hidden in front of your face. Did you know?"
+  },
+  {
+   "style": "tense, hushed, gripping",
+   "text": "You are about to crash. In the next tenth of a second, something inside your steering wheel will explode. On purpose. Why would your car do that to you?"
+  },
+  {
+   "style": "serious, sharp",
+   "text": "But first, it must answer one brutal question. Is this crash real? And if it gets it wrong? A bag blasts into your face over a pothole."
+  },
+  {
+   "style": "leaning in, quick",
+   "text": "So how does it know? Inside a chip, a weight too small to see suddenly shifts. A computer reads it, judges it, and decides. How fast? A few thousandths of a second."
+  },
+  {
+   "style": "explosive, then awed",
+   "text": "Then, fire. A chemical charge ignites, gas floods the bag, and it rips out in under a twentieth of a second. Here it is at real speed."
+  },
+  {
+   "style": "playful challenge",
+   "text": "Did you catch it? No? Watch again, slowly."
+  },
+  {
+   "style": "intrigued, warm",
+   "text": "Now the twist. Why not keep the bag hard? Because it would hurt you. So as you hit it, it starts letting go, leaking gas to catch you softly."
+  },
+  {
+   "style": "serious, caring",
+   "text": "But can it save you on its own? It's built to work with your seat belt. Without one, you can meet it too early, while it's still exploding. So buckle up, sit back, and never put a rear-facing baby seat in front of it."
+  },
+  {
+   "style": "unfinished, rising tone, do not complete the sentence",
+   "text": "So would you ever skip that belt again, knowing"
+  }
+ ]
+}

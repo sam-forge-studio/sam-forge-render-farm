@@ -1,0 +1,19 @@
+{
+ "voice_names": ["Aeonis C2"],
+ "style_base": "Epic history storytelling, gripping and alive, about 140 words per minute, clear, purposeful pauses, never sleepy.",
+ "beats": [
+  {"shot": "hook", "style": "urgent hook", "text": "You were told it was three hundred. It wasn't."},
+  {"shot": "year", "style": "grand, ominous", "text": "The year is four hundred and eighty, B C. King Xerxes of Persia is marching a huge army into Greece."},
+  {"shot": "pass", "style": "clear, building", "text": "The Greeks block a narrow pass between the mountains and the sea. It is called Thermopylae."},
+  {"shot": "guess", "style": "direct challenge", "text": "So how many Greeks stood there? Three hundred, a thousand, or seven thousand? Guess."},
+  {"shot": "answer", "style": "confident reveal", "text": "Around seven thousand. Leonidas of Sparta led far more than his own men."},
+  {"shot": "hold", "style": "powerful, proud", "text": "In that tight space, numbers mean far less. Shields lock together, and the line holds."},
+  {"shot": "path", "style": "hushed, tense", "text": "Then a local man, Ephialtes, shows the Persians a mountain path that leads behind them."},
+  {"shot": "leave", "style": "grave", "text": "Leonidas learns he is being surrounded. Most of the army is sent away."},
+  {"shot": "seven", "style": "strong, let the number land", "text": "His three hundred stay. But so do seven hundred men from the small city of Thespiae."},
+  {"shot": "thebes", "style": "solemn, honest", "text": "Four hundred Thebans remain too, though their story is disputed. The Spartans and Thespians fight to the end."},
+  {"shot": "source", "style": "measured, curious", "text": "Much of this comes from Herodotus, an ancient historian. Even his numbers are debated."},
+  {"shot": "legend", "style": "warm, reverent", "text": "History remembered the three hundred. It almost forgot the seven hundred."},
+  {"shot": "loop", "style": "unfinished, rising, do not complete the sentence", "text": "So the next time someone tells you the legend, remember"}
+ ]
+}

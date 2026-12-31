@@ -1,0 +1,66 @@
+{
+ "voice_name": "VITALOR A",
+ "style_base": "Cinematic science documentary, full of wonder, confident forward energy, about 140 words per minute, short pauses before reveals.",
+ "beats": [
+  {
+   "shot": "hook",
+   "style": "urgent hook",
+   "text": "You just cut your finger. And your body has already launched a rescue mission."
+  },
+  {
+   "shot": "squeeze",
+   "style": "tense",
+   "text": "Within seconds, the damaged blood vessel squeezes tighter, slowing the flow."
+  },
+  {
+   "shot": "guess",
+   "style": "direct challenge, playful",
+   "text": "Quick question. Will that skin ever be as strong again? Guess now."
+  },
+  {
+   "shot": "platelets",
+   "style": "quick, building",
+   "text": "Then the repair crew arrives. Platelets stick to the torn wall and call for backup."
+  },
+  {
+   "shot": "fibrin",
+   "style": "full of wonder",
+   "text": "Next, threads of fibrin weave a net that traps red blood cells."
+  },
+  {
+   "shot": "scab",
+   "style": "hushed, then land it",
+   "text": "That net becomes a clot. The leak is sealed, and the surface dries into a scab."
+  },
+  {
+   "shot": "hunters",
+   "style": "dramatic, danger",
+   "text": "But germs may have slipped inside. Within hours, white blood cells called neutrophils rush in to hunt them."
+  },
+  {
+   "shot": "cleaners",
+   "style": "steady, confident",
+   "text": "Then come the macrophages. These big cleaners swallow the debris and signal the rebuild."
+  },
+  {
+   "shot": "builders",
+   "style": "hopeful, rising",
+   "text": "Builder cells lay down fresh collagen, while tiny new blood vessels grow."
+  },
+  {
+   "shot": "skin",
+   "style": "gentle wonder",
+   "text": "Under the scab, skin cells crawl across the gap until both edges meet."
+  },
+  {
+   "shot": "scar",
+   "style": "thoughtful reveal",
+   "text": "Remember your guess? The answer is no. The repair remodels for months, but scarred skin only regains about eighty percent of its strength."
+  },
+  {
+   "shot": "loop",
+   "style": "unfinished, rising, do not complete the sentence",
+   "text": "So remember all of this the next time"
+  }
+ ]
+}

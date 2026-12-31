@@ -1,0 +1,18 @@
+{
+ "voice_names": ["Unfolded C"],
+ "style_base": "Gripping true crime narration with real energy and forward drive, about 140 words per minute. Punchy hook, rising tension, sharp short pauses before each reveal. Serious, never shouty or sleepy.",
+ "beats": [
+  {"shot": "hook", "style": "urgent hook", "text": "The Mona Lisa vanished. And for a whole day, nobody raised the alarm."},
+  {"shot": "date", "style": "setting the scene", "text": "Monday, the twenty first of August, nineteen eleven. The Louvre, in Paris, is closed to the public."},
+  {"shot": "take", "style": "tense, controlled", "text": "A man in a work smock lifts the painting off the wall, hides it, and walks out."},
+  {"shot": "found", "style": "rising disbelief", "text": "The next day, a visiting painter finds only four iron hooks. Staff first think it is being photographed."},
+  {"shot": "hunt", "style": "fast, building", "text": "Then panic. Police hunt for suspects. Even Pablo Picasso is pulled in."},
+  {"shot": "man", "style": "pointed, deliberate", "text": "They also question a former Louvre worker, Vincenzo Peruggia. And they let him go."},
+  {"shot": "hidden", "style": "hushed, let it land", "text": "For more than two years, the painting stays hidden in his small Paris apartment."},
+  {"shot": "letter", "style": "tightening", "text": "Then, late in nineteen thirteen, a letter reaches an art dealer in Florence. The writer says he has her."},
+  {"shot": "arrest", "style": "sharp reveal", "text": "The dealer brings a museum director. The painting is real. Police arrest Peruggia."},
+  {"shot": "motive", "style": "measured, curious", "text": "His defence? He was returning her to Italy. He wrongly believed Napoleon had stolen her."},
+  {"shot": "verdict", "style": "wry, clear", "text": "He served only about seven months. And the theft helped make her the most famous painting on Earth."},
+  {"shot": "loop", "style": "unfinished, rising, do not complete the sentence", "text": "So the next time you see that smile, remember the day"}
+ ]
+}

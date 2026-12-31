@@ -1,0 +1,52 @@
+{
+ "voice_names": [
+  "cosmara_c3"
+ ],
+ "style_base": "Cinematic space documentary, deep, calm and full of wonder, about 140 words per minute, deliberate pauses.",
+ "beats": [
+  {
+   "style": "calm, quiet, chilling, a pause between the sentences",
+   "text": "The Sun just vanished. And you have no idea."
+  },
+  {
+   "style": "playful, intriguing direct challenge",
+   "text": "How long until you even notice? Eight seconds, eight minutes, or eight days? Guess now."
+  },
+  {
+   "style": "soft, warm, uneasy",
+   "text": "You still see it. Warm. Bright. Exactly where it was. Because its light takes about eight minutes and twenty seconds to reach you."
+  },
+  {
+   "style": "intrigued, hushed",
+   "text": "Even its gravity hasn't let go. Gravity moves at the speed of light, so Earth keeps circling nothing."
+  },
+  {
+   "style": "slow, grave, then silence",
+   "text": "Then, in one instant, the sky goes black."
+  },
+  {
+   "style": "awed, rising",
+   "text": "Earth stops circling. It flies off in a nearly straight line, at about thirty kilometres every second."
+  },
+  {
+   "style": "mysterious, wondering",
+   "text": "Look up. The Moon is gone too. It only borrowed the Sun's light. Yet Jupiter still shines, on light that left before the end."
+  },
+  {
+   "style": "cold, serious",
+   "text": "Within about a week, the average surface falls below freezing. Plants cannot feed. Oceans grow a lid of ice."
+  },
+  {
+   "style": "hopeful, wondrous",
+   "text": "But deep down, beside volcanic vents, some life carries on."
+  },
+  {
+   "style": "warm, reflective",
+   "text": "The Sun can't really vanish like this. But every time you look up, you are seeing the past."
+  },
+  {
+   "style": "unfinished, quiet, do not complete the sentence",
+   "text": "So right now, for all you know,"
+  }
+ ]
+}

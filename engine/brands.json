@@ -1,0 +1,209 @@
+{
+ "COSMARA": {
+  "accent": [
+   70,
+   150,
+   255
+  ],
+  "bg": [
+   6,
+   10,
+   32
+  ],
+  "voice": "Charon",
+  "saved_voice": "cosmara_c3",
+  "category": "28",
+  "slots": [
+   "13:00",
+   "23:00"
+  ],
+  "niche": "planets, stars, galaxies, space exploration, cosmic scale",
+  "delivery": "calm awe, cinematic",
+  "hold": false,
+  "seed": 3
+ },
+ "AEONIS": {
+  "accent": [
+   214,
+   170,
+   80
+  ],
+  "bg": [
+   30,
+   20,
+   8
+  ],
+  "voice": "Orus",
+  "saved_voice": "Aeonis C2",
+  "category": "27",
+  "slots": [
+   "13:20",
+   "23:20"
+  ],
+  "niche": "history, mythology, ancient civilizations and monuments",
+  "delivery": "grave storyteller",
+  "hold": false,
+  "seed": 4
+ },
+ "MECHORA": {
+  "accent": [
+   22,
+   184,
+   176
+  ],
+  "bg": [
+   8,
+   13,
+   20
+  ],
+  "voice": "Puck",
+  "saved_voice": "MECHORA_E4",
+  "category": "28",
+  "slots": [
+   "13:40",
+   "23:40"
+  ],
+  "niche": "how machines, engineering systems and infrastructure work",
+  "delivery": "confident tech reveal",
+  "hold": false,
+  "seed": 5
+ },
+ "VAULTLINE": {
+  "accent": [
+   40,
+   200,
+   120
+  ],
+  "bg": [
+   5,
+   24,
+   16
+  ],
+  "voice": "Kore",
+  "saved_voice": "VAULTLINE A",
+  "category": "27",
+  "slots": [
+   "14:00",
+   "00:00"
+  ],
+  "niche": "money, markets and financial systems explained; education only, never advice",
+  "delivery": "sharp and clear",
+  "hold": false,
+  "seed": 6
+ },
+ "MINDVEIL": {
+  "accent": [
+   175,
+   130,
+   255
+  ],
+  "bg": [
+   20,
+   10,
+   38
+  ],
+  "voice": "Aoede",
+  "saved_voice": "Mindveil C3",
+  "category": "27",
+  "slots": [
+   "14:20",
+   "00:20"
+  ],
+  "niche": "psychology, memory, decisions; well replicated findings only, no diagnosing",
+  "delivery": "soft and intriguing",
+  "hold": false,
+  "seed": 7
+ },
+ "PYRAX": {
+  "accent": [
+   255,
+   110,
+   35
+  ],
+  "bg": [
+   30,
+   10,
+   6
+  ],
+  "voice": "Fenrir",
+  "saved_voice": "PYRAX C",
+  "category": "28",
+  "slots": [
+   "14:40",
+   "00:40"
+  ],
+  "niche": "volcanoes, earthquakes, weather extremes and earth systems",
+  "delivery": "urgent, powerful",
+  "hold": false,
+  "seed": 8
+ },
+ "UNFOLDED": {
+  "accent": [
+   175,
+   55,
+   75
+  ],
+  "bg": [
+   20,
+   16,
+   18
+  ],
+  "voice": "Enceladus",
+  "saved_voice": "Unfolded C",
+  "category": "27",
+  "slots": [
+   "15:00",
+   "01:00"
+  ],
+  "niche": "historic, fully resolved criminal cases with a conviction, told around evidence; no minors, no gore, no living uncharged people",
+  "delivery": "measured documentary",
+  "hold": true,
+  "seed": 9
+ },
+ "ENIGMORA": {
+  "accent": [
+   0,
+   225,
+   235
+  ],
+  "bg": [
+   3,
+   16,
+   32
+  ],
+  "voice": "Leda",
+  "saved_voice": "ENIGMORA_F",
+  "category": "15",
+  "slots": [
+   "15:20",
+   "01:20"
+  ],
+  "niche": "unusual wildlife, deep sea, unexplored places, real scientific mysteries",
+  "delivery": "curious and hushed",
+  "hold": false,
+  "seed": 10
+ },
+ "VITALOR": {
+  "accent": [
+   235,
+   45,
+   75
+  ],
+  "bg": [
+   16,
+   8,
+   12
+  ],
+  "voice": "Zephyr",
+  "saved_voice": "VITALOR A",
+  "category": "27",
+  "slots": [
+   "15:40",
+   "01:40"
+  ],
+  "niche": "human anatomy, organs, cells and body systems; no medical advice",
+  "delivery": "warm and vivid",
+  "hold": false,
+  "seed": 11
+ }
+}
