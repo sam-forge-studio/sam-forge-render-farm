@@ -1,7 +1,8 @@
 {
  "topics": [
   "The Greater Omentum: The Abdomen's Wandering Rescue Patch",
-  "The Hyoid Bone: The Solitary Floating Anchor of the Throat"
+  "The Hyoid Bone: The Solitary Floating Anchor of the Throat",
+  "The Splenic Fringe: How Your Spleen Recycles Iron from Dead Red Blood Cells"
  ],
  "slots": {},
  "made": {
@@ -83,6 +84,44 @@
    [
     58.2,
     "So every time you swallow, thank this solitary floating anchor. Follow for the next episode of Inside You!"
+   ]
+  ],
+  "The Splenic Fringe: How Your Spleen Recycles Iron | Body Rescue": [
+   [
+    0.0,
+    "Right now, an aging red blood cell is quietly completing its very final journey deep inside you."
+   ],
+   [
+    7.9,
+    "It sweeps along the splenic artery into your purple spleen, nestled smoothly near your stomach under your ninth, tenth, and eleventh ribs."
+   ],
+   [
+    16.8,
+    "The cell drifts away from white pulp and penetrates the red pulp, entering the narrow splenic cords of Billroth."
+   ],
+   [
+    23.9,
+    "Here, actively phagocytic macrophages patrol the venous sinuses, constantly filtering out old or damaged red blood cells from your circulation."
+   ],
+   [
+    33.4,
+    "A macrophage swallows our old cell to metabolize its hemoglobin: globin degrades into amino acids, while heme is metabolized into bilirubin."
+   ],
+   [
+    42.9,
+    "At that exact moment, the spleen recycles iron from the cell, salvaging this vital mineral before bilirubin is removed in the liver."
+   ],
+   [
+    51.0,
+    "What is most surprising is that this destruction is pure preservation: your spleen dismantles dying cells specifically to safeguard their precious iron."
+   ],
+   [
+    60.7,
+    "The red pulp also holds a blood reserve of up to one cup, ready in case of hypoxia or hemorrhagic shock."
+   ],
+   [
+    67.2,
+    "With iron safely recycled and reserves standing by, the circuit continues for every red cell. Follow Body Rescue for the next episode!"
    ]
   ]
  }
