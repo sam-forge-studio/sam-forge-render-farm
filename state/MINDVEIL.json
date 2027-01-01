@@ -1,6 +1,7 @@
 {
  "topics": [
-  "The Decoy Effect: How adding an inferior option subtly manipulates your purchasing decisions"
+  "The Decoy Effect: How adding an inferior option subtly manipulates your purchasing decisions",
+  "The Default Effect: Why pre-selected choices quietly dictate our most important life decisions"
  ],
  "slots": {},
  "made": {
@@ -40,6 +41,52 @@
    [
     56.4,
     "Every time a menu offers an unattractive third option, you face the exact same test. Follow Mind Trap for the next episode."
+   ]
+  ],
+  "Why You Do That: The Default Effect | Why You Do That": [
+   [
+    0.0,
+    "Look at your phone right now. Are you using the default ringtone because you chose it, or because it was already chosen for you?"
+   ],
+   [
+    7.9,
+    "Most people think they make every life choice through careful, active planning."
+   ],
+   [
+    12.7,
+    "Others assume companies just build products that perfectly match what every individual customer wants."
+   ],
+   [
+    18.8,
+    "The real answer is the default effect. It is the tendency to accept the pre-selected option when no active choice is made."
+   ],
+   [
+    26.9,
+    "Firms use mass defaults or personalized options to nudge customer behavior toward optimal outcomes."
+   ],
+   [
+    33.9,
+    "Countries use this too. Opt-out policies make citizens automatic organ donors unless they actively register to opt out."
+   ],
+   [
+    41.4,
+    "Why does this happen? First, cognitive effort. If an agent is conflicted, the default heuristic states: if there is a default, do nothing."
+   ],
+   [
+    51.6,
+    "Second, switching costs. The time and fees required to search for information and register a new choice make sticking with the default rational."
+   ],
+   [
+    60.3,
+    "Third, loss aversion. The default acts as a reference point, making any deviation feel like a painful loss."
+   ],
+   [
+    68.2,
+    "This matters because pre-selected choices quietly dictate our most important decisions, like pension savings and organ donation, without us even noticing."
+   ],
+   [
+    78.6,
+    "So check your settings before a hidden choice becomes yours. This was Why You Do That. Follow for the next one."
    ]
   ]
  }
